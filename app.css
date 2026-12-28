@@ -1,0 +1,18 @@
+/* Room for the clock at the top and the home bar at the bottom */
+/* iOS 26 and later blur whatever sits near the top of a home screen app, unless a solid fixed box covers that edge.
+   #edge is that box (a real element: WebKit ignores pseudo-elements here), and the headers start a little below it. */
+#edge{position:fixed;z-index:8;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 6px);background:var(--bg)}
+#home{padding-top:calc(env(safe-area-inset-top) + 18px)}
+#page{padding-top:calc(env(safe-area-inset-top) + 12px)}
+#dock{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.panel{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#stop{height:calc(clamp(176px,27dvh,240px) + env(safe-area-inset-bottom));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#toast{top:calc(68px + env(safe-area-inset-top))}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input,textarea,.pass p{-webkit-user-select:text;user-select:text}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:28px;overflow-y:auto}
+#gate>div{width:100%;max-width:360px;display:grid;gap:14px}
+#gate h1{font:400 46px/1 var(--serif);letter-spacing:-.025em}
+#gate p{color:var(--soft)}
+#gate ol{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}#gate .text{color:var(--soft)}
+#prep{margin:8px 0 4px;padding:14px 18px;border-radius:18px;background:var(--tint);font-size:15px;line-height:1.4}
