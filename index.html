@@ -105,12 +105,14 @@ h3{margin:18px 0 8px;font-size:14px;font-weight:500;color:var(--soft)}
 #live[data-s=wait] #lw{background:#5d4a50}
 #stop{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;height:clamp(176px,27dvh,240px);padding:24px 24px 20px}
 #stop:focus-visible{outline:2px solid var(--blue);outline-offset:-10px;border-radius:26px}
-#lhead{font:400 34px/1 var(--serif);letter-spacing:-.015em}
+#lhead{align-self:center;font:400 25px/44px var(--serif);letter-spacing:-.01em;margin-top:-6px}
 #stop small{margin-top:auto;font-size:15px;color:#ecdfe1}
-svg.voice{position:absolute;left:0;width:100%;top:64px;height:calc(100% - 118px)}
+svg.voice{position:absolute;left:0;width:100%;top:68px;height:calc(100% - 122px)}
 svg.voice path{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round}
 svg.voice path:nth-child(2){opacity:.5}svg.voice path:nth-child(3){opacity:.25}
-#discard{position:absolute;right:24px;top:18px;min-height:44px;font-weight:500;color:#fff}
+#discard,#save{position:absolute;top:18px;min-height:44px}
+#discard{left:12px;padding:0 12px;font-weight:500;color:#ecdfe1}
+#save{right:20px;padding:0 22px;border-radius:22px;background:#fff;color:#4a1522;font-weight:600}#live[data-s=end] #save{display:none}
 #stuck{padding:18px 24px 40px;margin-bottom:-24px;background:var(--sheet);border-radius:28px 28px 0 0;display:grid;gap:12px;justify-items:start;box-shadow:0 -8px 30px #241a1c1f}
 .panel{background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:0 -8px 30px #241a1c1f;padding:14px 24px 20px;max-height:52dvh;overflow-y:auto}
 .panel [data-close]{margin-inline-start:auto}
@@ -174,7 +176,7 @@ svg.voice path:nth-child(2){opacity:.5}svg.voice path:nth-child(3){opacity:.25}
     <div id="live" hidden>
       <div id="stuck" hidden><p>No words are coming through. If you’ve been talking, your phone’s speech service may be stuck. When it’s safe to look at your phone, use the keyboard mic instead.</p><button class="solid" id="usekb">Use the keyboard mic</button></div>
       <div id="lw"><button id="stop"><span id="lhead">Starting</span><svg class="voice" aria-hidden="true"><path/><path/><path/></svg><small>Tap anywhere to save, or say “save entry”.</small></button>
-      <button id="discard">Discard</button></div>
+      <button id="discard">Discard</button><button id="save">Save</button></div>
     </div>
     <div id="edit" class="panel" hidden>
       <div id="tip" hidden><p id="tipmsg"></p><button class="text" id="retry">Try live listening</button></div>
@@ -191,7 +193,6 @@ svg.voice path:nth-child(2){opacity:.5}svg.voice path:nth-child(3){opacity:.25}
       <button class="item" id="export"><b>Save a copy</b><span id="exnote"></span></button>
       <button class="item" id="backup" hidden><b>Back up my journal</b><span>Saves everything, stickers and fonts included, to one file. Keep it in iCloud Drive in case you lose your phone.</span></button>
       <button class="item" id="restore" hidden><b>Restore a backup</b><span>Choose a backup file. Nothing already here is removed.</span></button><input type="file" id="rfile" hidden>
-      <button class="item" id="move" hidden><b></b><span></span></button>
     </div>
     <div id="stickers" class="panel" hidden>
       <div class="bar"><p id="stip">Tap one to put it on the page, then drag it anywhere.</p><button class="solid" data-close>Done</button></div>
@@ -414,7 +415,6 @@ $('export').onclick=async()=>{
   copy(data,'Copied your whole journal');
 };
 const packed=()=>'OUTLOUD1'+JSON.stringify(Object.values(all).filter(e=>!e.gone).map(({dirty,...e})=>e));
-async function copyAll(){return copy(packed(),'Copied. In the new Out Loud, tap the three dots, then “Paste from the old app”.')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Copying is blocked here. Open a page and select its text.')}}
 
 /* ---------- One day's page ---------- */
@@ -656,7 +656,7 @@ function commit(text,k){ls.del('ol-draft');return write(k,text)||(k.isNew?null:a
 const settleDown=()=>{showPanel('');render()};
 async function finish(){
   if(!live)return;
-  if(engine==='dict'){if(ending)return;ending=true;$('lhead').textContent='Writing it down';await Promise.race([dict.stop().catch(()=>{}),new Promise(r=>setTimeout(r,dict.patience||1500))])}
+  if(engine==='dict'){if(ending)return;ending=true;$('live').dataset.s='end';$('lhead').textContent='Writing it down';await Promise.race([dict.stop().catch(()=>{}),new Promise(r=>setTimeout(r,dict.patience||1500))])}
   ending=false;if(!live)return;engine='';
   const t=spoken(),k=sess;teardown();
   const n=count(t.replace(END,'')),e=commit(t,k);settleDown();
@@ -675,7 +675,7 @@ function fail(code,why){
 }
 $('talk').onclick=start;
 $('retry').onclick=()=>{ls.del('ol-fail');if(!SR&&!dict)return toast('This browser has no live listening. Open the page in Safari to try it there.');start()};
-$('stop').onclick=finish;$('scroll').addEventListener('click',()=>live&&finish());
+$('stop').onclick=$('save').onclick=finish;$('scroll').addEventListener('click',()=>live&&finish());
 $('discard').onclick=()=>{
   if(engine==='dict'){engine='';dict.stop().catch(()=>{})}
   const t=spoken(),k=sess;teardown();ls.del('ol-draft');
@@ -722,7 +722,6 @@ showPanel('');render();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({sel,paged:$('app').classList.contains('paged')}));
 const resume=s=>{if(s?.paged&&/^\d{4}-\d\d-\d\d$/.test(s.sel)&&!live&&!editing)openDay(s.sel)};
-const item=(b,s)=>{const m=$('move');m.children[0].textContent=b;m.children[1].textContent=s;m.hidden=false};
 if(window.OUT_LOUD_APP==='phone'){
   const bring=t=>{
     let a;try{a=t.startsWith('OUTLOUD1')&&JSON.parse(t.slice(8))}catch{}
@@ -730,16 +729,11 @@ if(window.OUT_LOUD_APP==='phone'){
     const let_go=new Set(ls.get('ol-gone')||[]);let n=0,g=0;for(const e of a){if(!e||!/^[\w-]{1,64}$/.test(e.id)||(typeof e.text!=='string'&&!e.kind))continue;if(let_go.has(e.id)){g++;continue}if((all[e.id]?.updated||0)>=(e.updated||0))continue;all[e.id]={...e,dirty:true};if(!e.kind)n++}
     persist();showPanel('');render();flushSoon();toast((n?`${n} ${n===1?'entry':'entries'} brought in.`:'Everything is already here.')+(g?' Entries you let go stay gone.':''));return true;
   };
-  item('Paste from the old app','In the old Out Loud, tap the three dots, then “Copy for the new app”. Come back and tap here.');
   $('backup').hidden=$('restore').hidden=false;
   $('backup').onclick=async()=>{try{await downloads.save({filename:'out-loud-backup-'+today()+'.txt',data:packed()});ls.set('ol-backup',Date.now());syncNote();toast('Backed up.')}catch(e){if(e?.code!=='dismissed')toast('The backup couldn’t be saved. Try again.')}};
   $('restore').onclick=()=>$('rfile').click();
   $('rfile').onchange=async()=>{const f=$('rfile').files[0];$('rfile').value='';if(f&&!bring(await f.text()))toast('That isn’t an Out Loud backup file.')};
-  $('move').onclick=async()=>{
-    let t='';try{t=await navigator.clipboard.readText()}catch{return toast('Pasting wasn’t allowed. Tap again and choose Paste.')}
-    if(!bring(t))toast('Nothing to paste yet. In the old Out Loud, tap the three dots, then “Copy for the new app”.');
-  };
-}else if(window.claude){item('Copy for the new app','Copies your entries so the new Out Loud can bring them in.');$('move').onclick=copyAll}
+}
 hot?.ready?hot.ready(resume):resume(hot?.data);
 connect();
 }
