@@ -145,7 +145,7 @@ svg.voice path:nth-child(2){opacity:.5}svg.voice path:nth-child(3){opacity:.25}
 @media(max-height:560px){#orb{width:60px;height:60px;margin-bottom:10px}#thint{display:none}}
 @media(prefers-reduced-motion:reduce){.w.go,#orb{animation:none;transition:none}#pen{display:none}}
 </style>
-<link rel="stylesheet" href="app.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="letgo.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Out Loud"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1a1214" media="(prefers-color-scheme:dark)">
 </head>
@@ -202,7 +202,7 @@ svg.voice path:nth-child(2){opacity:.5}svg.voice path:nth-child(3){opacity:.25}
 </main>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tact" hidden></button></div>
 
-<script src="app.js"></script>
+<script src="app.js"></script><script src="letgo.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -464,7 +464,9 @@ function renderPage(){
   }
   $('none').hidden=nodes.size>0;drawStickers();if(panel==='look')drawLook();align(f);
 }
-function passage(id,created){const n=el('div',null,'pass');n.append(el('time',clock(created)),el('p'));nodes.set(id,n);return n}
+function passage(id,created){const n=el('div',null,'pass');n.append(el('time',clock(created)),el('p'));
+  if(window.letGo){const b=el('button',null,'lg');b.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a6.500 6.500 0 0 1-6.500-6.500c0-3 2-4.500 3-7 1 1 1.700 2 1.800 3.200C12 9 12.500 6 11.500 3c4 2 7 6.500 7 11A6.500 6.500 0 0 1 12 21z"/></svg>Let go';b.setAttribute('aria-label','Let go of the entry from '+clock(created));b.onclick=ev=>{if(live)return;ev.stopPropagation();release(id)};n.children[0].after(b)}
+  nodes.set(id,n);return n}
 /* Sit the ruled lines just under the baseline of whichever handwriting is chosen. */
 let aligned='';
 function align(f){
@@ -473,6 +475,17 @@ function align(f){
     const y=m.getBoundingClientRect().bottom-$('paper').getBoundingClientRect().top;m.remove();p.hidden=h;
     $('paper').style.setProperty('--off',((y+5)%38-38).toFixed(1)+'px')};
   go();if(aligned!==f[1]){aligned=f[1];document.fonts?.load(`${f[2]}px "${f[1]}"`).then(go,()=>{})}
+}
+
+/* ---------- Letting go: burn or tear an entry (phone/letgo.js). Unlike Delete there is no undo, so the words are wiped at once ---------- */
+function release(id){
+  endEdit();showPanel('');const e=all[id];if(!e||e.gone)return;$('toast').hidden=true;
+  const l=lookOf(sel),f=pick(FONTS,l.font);
+  window.letGo({text:full(e),when:longDay(dayOf(e))+', '+clock(e.created),font:f[1],size:f[2],ink:pick(INKS,l.ink)[1],paper:pick(PAPERS,l.color)[1],rule:l.rule,gone:()=>erase(id)});
+}
+function erase(id){
+  ls.set('ol-gone',[...(ls.get('ol-gone')||[]),id]);
+  all[id]={id,text:'',created:0,gone:true,updated:Date.now(),dirty:true};persist();render();flush();flushSoon();
 }
 
 /* ---------- Editing on the page ---------- */
@@ -714,8 +727,8 @@ if(window.OUT_LOUD_APP==='phone'){
   const bring=t=>{
     let a;try{a=t.startsWith('OUTLOUD1')&&JSON.parse(t.slice(8))}catch{}
     if(!Array.isArray(a))return false;
-    let n=0;for(const e of a){if(!e||!/^[\w-]{1,64}$/.test(e.id)||(typeof e.text!=='string'&&!e.kind))continue;if((all[e.id]?.updated||0)>=(e.updated||0))continue;all[e.id]={...e,dirty:true};if(!e.kind)n++}
-    persist();showPanel('');render();flushSoon();toast(n?`${n} ${n===1?'entry':'entries'} brought in.`:'Everything is already here.');return true;
+    const let_go=new Set(ls.get('ol-gone')||[]);let n=0,g=0;for(const e of a){if(!e||!/^[\w-]{1,64}$/.test(e.id)||(typeof e.text!=='string'&&!e.kind))continue;if(let_go.has(e.id)){g++;continue}if((all[e.id]?.updated||0)>=(e.updated||0))continue;all[e.id]={...e,dirty:true};if(!e.kind)n++}
+    persist();showPanel('');render();flushSoon();toast((n?`${n} ${n===1?'entry':'entries'} brought in.`:'Everything is already here.')+(g?' Entries you let go stay gone.':''));return true;
   };
   item('Paste from the old app','In the old Out Loud, tap the three dots, then “Copy for the new app”. Come back and tap here.');
   $('backup').hidden=$('restore').hidden=false;

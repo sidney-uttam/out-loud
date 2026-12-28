@@ -1,0 +1,32 @@
+/* Letting an entry go: a darkened room with one sheet of paper in it */
+.lg{position:absolute;top:-3px;right:-10px;height:44px;padding:0 10px;font:500 13px/1 "Instrument Sans",sans-serif;color:#6f6468;display:flex;align-items:center;gap:5px;z-index:1}
+.lg .i{width:16px;height:16px}
+.pass:has(.live) .lg,.pass:has(textarea) .lg{display:none}
+#letgo{position:fixed;inset:0;z-index:15;background:#1a1214;color:#f3eeee;overflow:hidden;touch-action:none;animation:lgin .35s both;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@keyframes lgin{from{opacity:0}}
+#letgo canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#letgo.tear .top{pointer-events:auto}
+#letgo .room{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#a3401f 0,#5a2018 34%,#1a121400 72%);opacity:0}
+#letgo .keep{position:absolute;z-index:3;left:22px;top:calc(env(safe-area-inset-top) + 12px);color:#f3eeee}
+#letgo .say{position:absolute;z-index:3;inset:auto 0 0;height:256px;padding:0 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:14px}
+#letgo .say>*{max-width:400px;width:100%}
+#letgo h2{font:400 30px/1.12 "Bodoni Moda",Didot,serif;letter-spacing:-.015em;text-wrap:balance}
+#letgo p{color:#cdbfc2;text-wrap:pretty}
+#letgo .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#letgo .two button{height:84px;border-radius:18px;background:#38292d;font-weight:600;display:grid;place-content:center;justify-items:center;gap:7px}
+#letgo .two button:active{background:#4a363b}
+#letgo .solid{background:#e9c9cc;color:#35101a;min-height:50px;border-radius:25px;text-align:center}
+#letgo .plain{min-height:44px;font-weight:500;text-align:center}
+#letgo :focus-visible{outline-color:#c8d8e6}
+#letgo[data-s=do] .say{pointer-events:none}#letgo[data-s=do] .say button{pointer-events:auto}
+#letgo[data-s=gone] .say{height:auto;inset:0;justify-content:center}
+#letgo[data-s=gone] .say>*{animation:lgin 1.1s both}
+#letgo[data-s=gone] h2{font-size:44px}
+#letgo .strip{position:absolute;z-index:2;left:50%;width:168px;height:20px;margin-left:-84px;border-radius:3px;background:repeating-linear-gradient(118deg,#0000 0 3px,#0003 3px 4px),#6b3a35;transition:opacity .5s}
+#letgo .match{position:absolute;z-index:4;left:-32px;top:0;width:64px;height:112px;touch-action:none;cursor:grab;transition:opacity .5s}
+#letgo .match svg{position:absolute;left:0;top:-52px;width:64px;height:162px;overflow:visible;pointer-events:none}
+#letgo .match .fl{opacity:0;transform-origin:32px 58px;transform:scale(.2)}
+#letgo .match.lit .fl{opacity:1;transform:none;transition:transform .35s cubic-bezier(.2,1.8,.5,1),opacity .1s}
+#letgo .match.lit .fl path{animation:lick .22s infinite alternate ease-in-out;transform-origin:32px 58px}
+#letgo .match.lit .fl path+path{animation-duration:.31s}
+@keyframes lick{from{transform:scale(1,.92) skewX(-4deg)}to{transform:scale(.93,1.08) skewX(4deg)}}
